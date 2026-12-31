@@ -27,7 +27,7 @@ const ONLINE_GENRE = /social|communicat|dating|finance|shopping|news|travel|maps
 const LOCAL_GENRE = /puzzle|arcade|casual|board|card|word|trivia|simulation|action|racing|adventure|music|tools|utilities|education|productivity|personalization|photo|^games?$|family|strategy|role|sports|casino|parenting|art/i;
 
 // Only phone/tablet titles: drop ones that need a PC, console or VR headset to be used.
-const OTHER_DEVICE = /(requires?|needs?|must have) (an? |your )?(\w+ )?(gaming pc|pc|computer|console|xbox|playstation|vr headset|meta quest|oculus)\b|(vr headset|gaming pc|console) (is )?(required|needed)|(stream|play|control|access) (all )?(your )?(pc|console|xbox|playstation|steam|desktop) (games?|library)|\bremote play\b|\bcloud gaming\b|companion app for (the )?(\w+ )?(pc|console|xbox|playstation)/i;
+const OTHER_DEVICE = /(?<!not |n't |never |no )(requires?|needs?|must have) (an? |your )?(\w+ )?(gaming pc|pc|computer|console|xbox|playstation|vr headset|meta quest|oculus)\b|(?<!no )(vr headset|gaming pc|console) (is )?(required|needed)|(stream|play|control|access) (all )?(your )?(pc|console|xbox|playstation|steam|desktop) (games?|library)|\bremote play\b|\bcloud gaming\b|companion app for (the )?(\w+ )?(pc|console|xbox|playstation)/i;
 export const needsOtherDevice = text => OTHER_DEVICE.test(text);
 
 // status: offline = strong evidence, likely = guess from genre, online = needs a server, unknown
