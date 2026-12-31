@@ -18,7 +18,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const OFFLINE = /\boffline\b|\bno[ -]?(wi-?fi|internet)\b|without (an? )?(wi-?fi|internet)/i;
 const NOT_OFFLINE = /(not|n't|cannot|no) (be )?(available|playable|played|play|work|support\w*|used?)( \w+)? offline|(requires?|needs?) (an? )?(\w+ )?(internet|network|online)|(internet|network) connection (is )?(required|needed)/i;
 const ONLINE = [
-  [/multiplayer|\bpvp\b|\bguilds?\b|real[- ]time battle|play with friends online/i, 'online multiplayer'],
+  [/multiplayer|\bpvp\b|\bpubg\b|battle royale|\bmmo|\b(clan|alliance|squad)s?\b|\bco-?op\b|other players|players (around|across|from|all over)|global (server|players|rank)|matchmaking|esports|\bguilds?\b|real[- ]time battle|play with friends online/i, 'online multiplayer'],
   [/chat ?gpt|\bgpt|\bai[- ](powered|chat|generat\w+|assistant|photo|video)|artificial intelligence/i, 'AI features'],
   [/\bvpn\b|live ?stream|\bstreaming\b|live (tv|scores?)|video calls?|short dramas?/i, 'live/streaming content'],
   [/sign (in|up)|log ?in|create an account|cloud (sync|save)/i, 'account or cloud sync']
@@ -135,9 +135,9 @@ export async function run({ gplay, getJson = fetchJson, now = Date.now(), cfg = 
         if (!id || !released || !isNew(released) || (kind === 'app' && isGame)) return;
         const key = 'ios:' + id;
         const a = out.get(key) || {
-          key, id, store: 'ios', type: isGame ? 'game' : 'app', name: x['im:name'].label, dev: x['im:artist']?.label, genre,
+          key, id, store: 'ios', type: isGame ? 'game' : 'app', name: x['im:name'].label, dev: x['im:artist']?.label, genre: isGame ? 'Games' : genre,
           icon: x['im:image']?.at(-1)?.label, url: `https://apps.apple.com/${c}/app/id${id}`, released, installs: null, perDay: null, rating: null,
-          net: classify({ text: `${x['im:name'].label}\n${x.summary?.label || ''}`, genre }), ranks: {}, hist: [], checked: today
+          net: classify({ text: `${x['im:name'].label}\n${x.summary?.label || ''}`, genre: isGame ? 'Games' : genre }), ranks: {}, hist: [], checked: today
         };
         a.ranks[c] = i + 1;
         out.set(key, a);
