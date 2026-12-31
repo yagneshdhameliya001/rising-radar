@@ -1,0 +1,7 @@
+{
+  "name": "rising-radar",
+  "private": true,
+  "type": "module",
+  "scripts": { "scan": "node scan.mjs" },
+  "dependencies": { "google-play-scraper": "10.1.4" }
+}
