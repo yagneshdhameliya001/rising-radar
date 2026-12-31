@@ -32,7 +32,7 @@ summary{display:grid;grid-template-columns:30px 48px minmax(0,1fr) 92px 100px 92
 <label>Country chart<select id="cc"><option value="">Worldwide</option></select></label>
 <label>Sort by<select id="sort"><option value="score">Rising score</option><option value="perDay">Downloads per day</option><option value="gain">Latest daily gain</option><option value="released">Newest launch</option></select></label>
 </div><div id="list"></div>
-<p class="note">Downloads are Google Play's own figures; Apple does not publish downloads, so App Store apps are scored by chart rank and number of countries. “Works without API” is an estimate from the store listing. Test the app in airplane mode before you rely on it.</p>
+<p class="note">Only Google Play and iPhone/iPad App Store titles are listed; PC and console games are not included. Downloads are Google Play's own figures; Apple does not publish downloads, so App Store apps are scored by chart rank and number of countries. “Works without API” is an estimate from the store listing. Test the app in airplane mode before you rely on it.</p>
 </main><script>
 const $=i=>document.getElementById(i),DAY=864e5;let D={apps:[]},demo=false,limit=100;
 const F=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}),num=n=>n==null?'–':F.format(n);
@@ -57,7 +57,7 @@ function draw(){
   if(!D.generatedAt){const e=el('div','e');e.append(el('p','','No scan data yet. Run “Daily scan” in the Actions tab of your GitHub repository.'));const b=el('button','','See it with demo data');b.onclick=()=>{demo=true;D=demoData();init()};e.append(b);L.append(e);return}
   const sk=v('sort'),val=a=>sk==='released'?Date.parse(a.released):a[sk]??-Infinity;
   const r=D.apps.filter(a=>(!q||(a.name+' '+a.dev).toLowerCase().includes(q))&&(!v('type')||a.type===v('type'))&&(!v('store')||a.store===v('store'))&&age(a)<=+v('age')&&(!+v('min')||a.installs>=+v('min'))&&(!v('cc')||v('cc') in a.ranks)&&(v('net')==='ol'?['offline','likely'].includes(a.net.status):!v('net')||a.net.status===v('net'))).sort((a,b)=>val(b)===val(a)?0:val(b)>val(a)?1:-1);
-  $('meta').textContent=`${r.length} of ${D.apps.length} new launches · updated ${new Date(D.generatedAt).toLocaleString()}`;
+  $('meta').textContent=`${r.length} of ${D.apps.length} new mobile + tablet launches · updated ${new Date(D.generatedAt).toLocaleString()}`;
   r.slice(0,limit).forEach((a,i)=>L.append(row(a,i)));
   if(r.length>limit){const b=el('button','','Show more');b.onclick=()=>{limit+=100;draw()};L.append(b)}
   if(!r.length)L.append(el('div','e','Nothing matches these filters. Try “Show all” or a longer launch period.'))}

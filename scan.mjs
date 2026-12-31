@@ -26,6 +26,10 @@ const ONLINE = [
 const ONLINE_GENRE = /social|communicat|dating|finance|shopping|news|travel|maps|navigation|food|video players|entertainment|weather|business|medical/i;
 const LOCAL_GENRE = /puzzle|arcade|casual|board|card|word|trivia|simulation|action|racing|adventure|music|tools|utilities|education|productivity|personalization|photo|^games?$|family|strategy|role|sports|casino|parenting|art/i;
 
+// Only phone/tablet titles: drop ones that need a PC, console or VR headset to be used.
+const OTHER_DEVICE = /(requires?|needs?|must have) (an? |your )?(\w+ )?(gaming pc|pc|computer|console|xbox|playstation|vr headset|meta quest|oculus)\b|(vr headset|gaming pc|console) (is )?(required|needed)|(stream|play|control|access) (all )?(your )?(pc|console|xbox|playstation|steam|desktop) (games?|library)|\bremote play\b|\bcloud gaming\b|companion app for (the )?(\w+ )?(pc|console|xbox|playstation)/i;
+export const needsOtherDevice = text => OTHER_DEVICE.test(text);
+
 // status: offline = strong evidence, likely = guess from genre, online = needs a server, unknown
 export function classify({ text = '', genre = '', perms = null }) {
   if (perms?.length && !perms.some(p => /network access|internet/i.test(p.permission || p)))
@@ -102,7 +106,7 @@ export async function run({ gplay, getJson = fetchJson, now = Date.now(), cfg = 
     try {
       const d = await retry(() => gplay.app({ appId: id, country: chart?.from || was?.from || 'us', lang: 'en' }), cfg.pauseMs);
       seen[id] = d.released ? new Date(d.released + ' UTC').toISOString().slice(0, 10) : '1970-01-01';
-      if (isNew(seen[id])) {
+      if (isNew(seen[id]) && !needsOtherDevice(`${d.title}\n${d.summary || ''}\n${d.description || ''}`)) {
         let perms = null;
         try { perms = await gplay.permissions({ appId: id, lang: 'en', country: 'us' }); } catch { /* optional */ }
         const installs = d.maxInstalls ?? d.minInstalls ?? null;
@@ -132,7 +136,7 @@ export async function run({ gplay, getJson = fetchJson, now = Date.now(), cfg = 
       entries.forEach((x, i) => {
         const id = x.id?.attributes?.['im:id'], released = x['im:releaseDate']?.label?.slice(0, 10), genre = x.category?.attributes?.label || '';
         const isGame = x.category?.attributes?.['im:id'] === '6014' || /^games$/i.test(genre) || kind === 'game';
-        if (!id || !released || !isNew(released) || (kind === 'app' && isGame)) return;
+        if (!id || !released || !isNew(released) || (kind === 'app' && isGame) || needsOtherDevice(`${x['im:name'].label}\n${x.summary?.label || ''}`)) return;
         const key = 'ios:' + id;
         const a = out.get(key) || {
           key, id, store: 'ios', type: isGame ? 'game' : 'app', name: x['im:name'].label, dev: x['im:artist']?.label, genre: isGame ? 'Games' : genre,
