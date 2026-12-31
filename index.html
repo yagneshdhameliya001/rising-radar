@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rising Radar</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="app/icon-192.png"><link rel="apple-touch-icon" href="app/icon-192.png"><meta name="theme-color" content="#0b6b46">
 <style>
 :root{color-scheme:light dark;--bg:#f4f6f3;--card:#fff;--ink:#17211b;--mut:#5b675f;--line:#d9dfd8;--acc:#0b6b46;--ok:#dcf1e4;--okt:#0b5a3b;--mid:#fff0cc;--midt:#6b4a00;--bad:#f9dfda;--badt:#8a2a1b}
 @media(prefers-color-scheme:dark){:root{--bg:#111713;--card:#1a221d;--ink:#e9efea;--mut:#a0ada4;--line:#2e3932;--acc:#5fd39d;--ok:#173d2b;--okt:#93e6bd;--mid:#43340f;--midt:#f5d584;--bad:#48231d;--badt:#ffb9ab}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:28px 16px 60px}
 h1{font-size:28px;letter-spacing:-.02em;margin:0}#meta{color:var(--mut);margin:4px 0 18px}
+#install{background:var(--acc);color:var(--bg);border:0;font-weight:600;margin-bottom:16px}
 #warn{background:var(--mid);color:var(--midt);padding:10px 14px;border-radius:8px;margin-bottom:14px}[hidden]{display:none!important}
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:16px}.f label{font-size:12px;color:var(--mut)}
 select,input,button{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;min-height:42px}
@@ -19,7 +21,7 @@ summary{display:grid;grid-template-columns:30px 48px minmax(0,1fr) 92px 100px 92
 .e{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:28px}.note{color:var(--mut);font-size:13px;margin-top:22px}
 @media(max-width:760px){summary{grid-template-columns:48px minmax(0,1fr) auto;gap:8px 12px}.n{display:none}.k{grid-row:2}.k:nth-of-type(2){grid-column:1/3}.b{grid-row:1;grid-column:3}.ic{grid-row:1}.t{grid-row:1}.k1{grid-column:1/3}.k2{grid-column:3}.k3{display:none}}
 </style></head><body><main>
-<h1>Rising Radar</h1><p id="meta">Loading…</p><div id="warn" hidden></div>
+<h1>Rising Radar</h1><p id="meta">Loading…</p><button id="install" hidden>Install app</button><div id="warn" hidden></div>
 <div class="f">
 <label>Search<input id="q" type="search" placeholder="Name or developer"></label>
 <label>Type<select id="type"><option value="">Games + apps</option><option value="game">Games</option><option value="app">Apps</option></select></label>
@@ -69,5 +71,9 @@ function init(){
 function demoData(){const g=['Puzzle','Arcade','Casual','Word','Tools','Racing'],s=['offline','likely','online'],w={offline:'Description says it works offline',likely:'No online feature found in the description',online:'Description mentions online multiplayer'};
   return{generatedAt:new Date().toISOString(),countries:['us','in','br'],apps:Array.from({length:12},(_,i)=>{const ios=i%4===3,ag=4+i*6,pd=ios?null:Math.round(90000/(i+1)),n=s[i%3];return{key:'d'+i,store:ios?'ios':'android',type:g[i%6]==='Tools'?'app':'game',name:`Demo ${g[i%6]} ${i+1}`,dev:'Demo Studio',genre:g[i%6],released:new Date(Date.now()-ag*DAY).toISOString(),installs:ios?null:pd*ag,perDay:pd,gain:ios?null:Math.round(pd*1.2),score:92-i*5,ads:true,iap:i%2===0,net:{status:n,why:w[n]},ranks:{us:3+i*4,in:5+i*3}}})}}
 for(const i of['q','type','net','age','store','min','cc','sort'])$(i).addEventListener('input',()=>{limit=100;draw()});
+let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('install').hidden=false});
+$('install').onclick=async()=>{$('install').hidden=true;await ask.prompt()};addEventListener('appinstalled',()=>{$('install').hidden=true});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+let shown=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-shown>6*36e5)location.reload()});
 fetch('data/apps.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{D=d}).catch(()=>{}).finally(init);
 </script></body></html>

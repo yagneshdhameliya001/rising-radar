@@ -1,6 +1,9 @@
 name: Daily scan
 on:
   workflow_dispatch:
+  push:            # design changes: publish again without a new scan
+    branches: [main]
+    paths: [index.html, sw.js, manifest.webmanifest, "app/**"]
   schedule:
     - cron: "17 1 * * *"   # daily 06:47 India time
 permissions:
@@ -22,15 +25,19 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
+        if: github.event_name != 'push'
       - run: node scan.mjs
+        if: github.event_name != 'push'
       - name: Save today's data
+        if: github.event_name != 'push'
         run: |
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
           git add data
           git diff --cached --quiet || git commit -m "Scan $(date -u +%F)"
+          git pull --rebase
           git push
-      - run: mkdir -p _site/data && cp index.html _site/ && cp data/apps.json _site/data/
+      - run: mkdir -p _site/data && cp -r index.html sw.js manifest.webmanifest app _site/ && cp data/apps.json _site/data/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
